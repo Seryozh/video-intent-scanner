@@ -1,8 +1,6 @@
 # Video Intent Scanner
 
-A YouTube comment analysis tool that identifies which videos have the highest patient conversion potential for medical practices.
-
-Built for [FutureClinic](https://futureclinic.com) to help doctors convert their YouTube audiences into patients.
+Video Intent Scanner analyzes YouTube comments to surface consultation interest and requests for help. It groups relevant comments for review so you can explore which videos and topics attract those questions.
 
 ## How it works
 

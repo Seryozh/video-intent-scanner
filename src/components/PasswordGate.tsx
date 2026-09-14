@@ -66,7 +66,7 @@ export default function PasswordGate({ children }: PasswordGateProps) {
           <div className="text-center mb-6">
             <h2 className="text-xl font-bold text-white mb-2">Video Intent Scanner</h2>
             <p className="text-sm text-slate-400">
-              This tool makes live API calls to YouTube and OpenRouter. To avoid burning through API credits, access requires a password.
+              Enter the access password to run a scan, or watch the guided demo.
             </p>
           </div>
 
@@ -94,7 +94,7 @@ export default function PasswordGate({ children }: PasswordGateProps) {
               type="submit"
               className="w-full py-3 bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium rounded-lg transition-colors"
             >
-              Enter
+              Open scanner
             </button>
           </form>
 
