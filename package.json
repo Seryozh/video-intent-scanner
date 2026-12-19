@@ -1,17 +1,22 @@
 {
-  "name": "video-intent-scanner-temp",
+  "name": "video-intent-scanner",
   "version": "0.1.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "node --experimental-strip-types --test tests/*.test.mts",
+    "typecheck": "tsc --noEmit",
+    "check": "prettier --check src tests && npm run lint && npm run typecheck && npm test",
+    "format": "prettier --write src tests"
   },
   "dependencies": {
-    "next": "16.1.6",
-    "react": "19.2.3",
-    "react-dom": "19.2.3"
+    "geist": "1.10.0",
+    "next": "16.5.3",
+    "react": "19.2.9",
+    "react-dom": "19.2.9"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
@@ -19,8 +24,13 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.1.6",
+    "eslint-config-next": "16.5.3",
+    "prettier": "3.6.2",
     "tailwindcss": "^4",
     "typescript": "^5"
-  }
+  },
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "type": "module"
 }

@@ -35,9 +35,7 @@ export default function IntentBreakdown({ categoryCounts, totalComments }: Inten
               title={`${CATEGORY_LABELS[cat]}: ${count} (${pct.toFixed(0)}%)`}
             >
               {pct > 8 && (
-                <span className="text-[10px] font-bold text-white/90 drop-shadow-sm">
-                  {count}
-                </span>
+                <span className="text-[10px] font-bold text-white/90 drop-shadow-sm">{count}</span>
               )}
             </div>
           );
@@ -51,9 +49,7 @@ export default function IntentBreakdown({ categoryCounts, totalComments }: Inten
           return (
             <div key={cat} className="flex items-center gap-2">
               <span className={`w-2.5 h-2.5 rounded-sm flex-shrink-0 ${CATEGORY_COLORS[cat]}`} />
-              <span className="text-slate-400">
-                {CATEGORY_LABELS[cat]}
-              </span>
+              <span className="text-slate-400">{CATEGORY_LABELS[cat]}</span>
               <span className="text-slate-500 ml-auto">
                 {count} ({pct}%)
               </span>

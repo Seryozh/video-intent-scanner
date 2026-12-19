@@ -1,8 +1,10 @@
+import { hasAccess, unauthorized } from '@/lib/access';
 import { NextRequest, NextResponse } from 'next/server';
 import { resolveChannel, getQuotaUsed } from '@/lib/youtube';
 import { parseYouTubeInput } from '@/lib/url-parser';
 
 export async function POST(req: NextRequest) {
+  if (!(await hasAccess())) return unauthorized();
   try {
     const { input } = await req.json();
     if (!input || typeof input !== 'string') {
@@ -12,13 +14,16 @@ export async function POST(req: NextRequest) {
     const parsed = parseYouTubeInput(input.trim());
 
     if (parsed.type === 'videoId') {
-      return NextResponse.json({ error: 'This is a video URL, not a channel URL' }, { status: 400 });
+      return NextResponse.json(
+        { error: 'This is a video URL, not a channel URL' },
+        { status: 400 },
+      );
     }
 
     if (parsed.type === 'unknown') {
       return NextResponse.json(
         { error: "Couldn't recognize this URL. Try a YouTube channel or video link." },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -34,13 +39,13 @@ export async function POST(req: NextRequest) {
     if (msg === 'CHANNEL_NOT_FOUND') {
       return NextResponse.json(
         { error: 'Channel not found. Check the URL and try again.' },
-        { status: 404 }
+        { status: 404 },
       );
     }
     if (msg === 'QUOTA_EXCEEDED') {
       return NextResponse.json(
         { error: 'YouTube API quota reached. Quota resets at midnight Pacific time.' },
-        { status: 429 }
+        { status: 429 },
       );
     }
     return NextResponse.json({ error: msg }, { status: 500 });

@@ -37,7 +37,7 @@ export function parseYouTubeInput(input: string): ParsedInput {
     return { type: 'unknown', value: trimmed };
   }
 
-  const hostname = url.hostname.replace('www.', '').replace('m.', '');
+  const hostname = url.hostname.replace(/^(?:www|m)\./, '');
   const pathname = url.pathname;
 
   // YouTube short URL: youtu.be/VIDEO_ID
@@ -106,7 +106,10 @@ export function parseYouTubeInput(input: string): ParsedInput {
 
     // Vanity URL: /SomeName (no prefix, single path segment)
     const vanityMatch = pathname.match(/^\/([\w.-]+)$/);
-    if (vanityMatch && !['feed', 'results', 'playlist', 'gaming', 'premium'].includes(vanityMatch[1])) {
+    if (
+      vanityMatch &&
+      !['feed', 'results', 'playlist', 'gaming', 'premium'].includes(vanityMatch[1])
+    ) {
       return { type: 'handle', value: vanityMatch[1] };
     }
   }

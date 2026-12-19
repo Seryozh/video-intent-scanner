@@ -1,10 +1,19 @@
+import { hasAccess, unauthorized } from '@/lib/access';
 import { NextRequest, NextResponse } from 'next/server';
 import { generatePinnedComment } from '@/lib/ai';
 
 export async function POST(req: NextRequest) {
+  if (!(await hasAccess())) return unauthorized();
   try {
     const body = await req.json();
-    const { channelName, videoTitle, topComments, dominantCategory, helpSeekingCount, bookingIntentCount } = body;
+    const {
+      channelName,
+      videoTitle,
+      topComments,
+      dominantCategory,
+      helpSeekingCount,
+      bookingIntentCount,
+    } = body;
 
     if (!videoTitle) {
       return NextResponse.json({ error: 'videoTitle required' }, { status: 400 });

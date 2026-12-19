@@ -1,7 +1,9 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { IntentCategory, CATEGORY_LABELS, FreshnessData } from '@/lib/types';
+import Image from 'next/image';
+import { useState } from 'react';
+import { CATEGORY_LABELS, type IntentCategory } from '@/lib/types';
+import type { VideoInfo, AnalysisResult } from '@/lib/types';
 import ConversionScore from './ConversionScore';
 import FreshnessBadge from './FreshnessBadge';
 import IntentBreakdown from './IntentBreakdown';
@@ -9,41 +11,6 @@ import AllComments from './HighIntentComments';
 import GeoMentions from './GeoMentions';
 import PinnedCommentDraft from './PinnedCommentDraft';
 import DebugPanel from './DebugPanel';
-
-interface VideoData {
-  videoId: string;
-  title: string;
-  thumbnail: string;
-  publishedAt: string;
-  viewCount: number;
-  likeCount: number;
-  commentCount: number;
-  channelTitle: string;
-}
-
-interface AnalysisData {
-  classifications: {
-    comment_index: number;
-    category: string;
-    intent_score: number;
-    location: string | null;
-    key_phrase: string;
-  }[];
-  categoryCounts: Record<IntentCategory, number>;
-  rawScore: number;
-  densityScore: number;
-  averageIntentScore: number;
-  geoMentions: { location: string; count: number }[];
-  freshness: FreshnessData;
-  comments: { text: string; authorName: string; likeCount: number; publishedAt: string }[];
-  debugInfo?: {
-    relevanceCount: number;
-    timeCount: number;
-    uniqueCount: number;
-    analysisTimeMs: number;
-    totalCharacters: number;
-  };
-}
 
 export interface AnalysisProgress {
   step: 'fetching' | 'fetched' | 'analyzing' | 'done' | 'error';
@@ -55,9 +22,9 @@ export interface AnalysisProgress {
 }
 
 interface VideoCardProps {
-  video: VideoData;
+  video: VideoInfo;
   channelName?: string;
-  analysis?: AnalysisData | null;
+  analysis?: AnalysisResult | null;
   progress?: AnalysisProgress | null;
   analysisError?: string | null;
   onAnalyze: (videoId: string) => void;
@@ -98,17 +65,10 @@ export default function VideoCard({
   onAnalyze,
   autoExpand = false,
 }: VideoCardProps) {
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(autoExpand);
   const [rawCommentsOpen, setRawCommentsOpen] = useState(false);
 
   const isAnalyzing = !!progress && progress.step !== 'done' && progress.step !== 'error';
-
-  // Auto-expand when analysis completes in single-video mode
-  useEffect(() => {
-    if (autoExpand && analysis) {
-      setExpanded(true);
-    }
-  }, [autoExpand, analysis]);
 
   const dominantCategory = analysis
     ? (Object.entries(analysis.categoryCounts) as [IntentCategory, number][])
@@ -139,7 +99,10 @@ export default function VideoCard({
           rel="noopener noreferrer"
           className="flex-shrink-0"
         >
-          <img
+          <Image
+            width={120}
+            height={68}
+            unoptimized
             src={video.thumbnail}
             alt={video.title}
             className="w-[120px] h-[68px] rounded object-cover bg-slate-800"
@@ -200,8 +163,20 @@ export default function VideoCard({
             {progress!.step === 'fetching' ? (
               <>
                 <svg className="animate-spin h-4 w-4 text-slate-400" viewBox="0 0 24 24">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                  <circle
+                    className="opacity-25"
+                    cx="12"
+                    cy="12"
+                    r="10"
+                    stroke="currentColor"
+                    strokeWidth="4"
+                    fill="none"
+                  />
+                  <path
+                    className="opacity-75"
+                    fill="currentColor"
+                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+                  />
                 </svg>
                 <span className="text-slate-400">Fetching comments...</span>
               </>
@@ -212,7 +187,8 @@ export default function VideoCard({
                   {progress!.commentsFetched} comments fetched
                   {progress!.relevanceCount !== undefined && (
                     <span className="text-slate-500">
-                      {' '}({progress!.relevanceCount} by relevance, {progress!.timeCount} by recency)
+                      {' '}
+                      ({progress!.relevanceCount} by relevance, {progress!.timeCount} by recency)
                     </span>
                   )}
                 </span>
@@ -234,8 +210,20 @@ export default function VideoCard({
               ) : (
                 <>
                   <svg className="animate-spin h-4 w-4 text-slate-400" viewBox="0 0 24 24">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                    <circle
+                      className="opacity-25"
+                      cx="12"
+                      cy="12"
+                      r="10"
+                      stroke="currentColor"
+                      strokeWidth="4"
+                      fill="none"
+                    />
+                    <path
+                      className="opacity-75"
+                      fill="currentColor"
+                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+                    />
                   </svg>
                   <span className="text-slate-400">Preparing analysis...</span>
                 </>
@@ -244,37 +232,41 @@ export default function VideoCard({
           )}
 
           {/* Raw comments preview (collapsible, shown while AI is working) */}
-          {progress!.rawComments && progress!.rawComments.length > 0 && progress!.step !== 'done' && (
-            <div className="mt-2">
-              <button
-                onClick={() => setRawCommentsOpen(!rawCommentsOpen)}
-                className="text-xs text-slate-500 hover:text-slate-400 flex items-center gap-1"
-              >
-                <svg
-                  className={`w-3 h-3 transition-transform ${rawCommentsOpen ? 'rotate-90' : ''}`}
-                  fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}
+          {progress!.rawComments &&
+            progress!.rawComments.length > 0 &&
+            progress!.step !== 'done' && (
+              <div className="mt-2">
+                <button
+                  onClick={() => setRawCommentsOpen(!rawCommentsOpen)}
+                  className="text-xs text-slate-500 hover:text-slate-400 flex items-center gap-1"
                 >
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-                </svg>
-                Preview raw comments ({progress!.rawComments.length})
-              </button>
-              {rawCommentsOpen && (
-                <div className="mt-2 max-h-[300px] overflow-y-auto space-y-1.5 pr-1">
-                  {progress!.rawComments.slice(0, 20).map((c, i) => (
-                    <div key={i} className="bg-slate-800/30 rounded p-2 text-xs text-slate-400">
-                      <span className="text-slate-500">{c.authorName}:</span>{' '}
-                      {c.text}
-                    </div>
-                  ))}
-                  {progress!.rawComments.length > 20 && (
-                    <p className="text-xs text-slate-600 text-center py-1">
-                      + {progress!.rawComments.length - 20} more...
-                    </p>
-                  )}
-                </div>
-              )}
-            </div>
-          )}
+                  <svg
+                    className={`w-3 h-3 transition-transform ${rawCommentsOpen ? 'rotate-90' : ''}`}
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    strokeWidth={2}
+                  >
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+                  </svg>
+                  Preview raw comments ({progress!.rawComments.length})
+                </button>
+                {rawCommentsOpen && (
+                  <div className="mt-2 max-h-[300px] overflow-y-auto space-y-1.5 pr-1">
+                    {progress!.rawComments.slice(0, 20).map((c, i) => (
+                      <div key={i} className="bg-slate-800/30 rounded p-2 text-xs text-slate-400">
+                        <span className="text-slate-500">{c.authorName}:</span> {c.text}
+                      </div>
+                    ))}
+                    {progress!.rawComments.length > 20 && (
+                      <p className="text-xs text-slate-600 text-center py-1">
+                        + {progress!.rawComments.length - 20} more...
+                      </p>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
         </div>
       )}
 
@@ -284,7 +276,10 @@ export default function VideoCard({
           {/* Freshness details */}
           <div className="text-xs text-slate-400 flex items-center gap-3 flex-wrap">
             <span>
-              Last comment: {analysis.freshness.lastCommentDate ? timeAgo(analysis.freshness.lastCommentDate) : 'N/A'}
+              Last comment:{' '}
+              {analysis.freshness.lastCommentDate
+                ? timeAgo(analysis.freshness.lastCommentDate)
+                : 'N/A'}
             </span>
             <span className="text-slate-600">·</span>
             <span>{analysis.freshness.commentsLast7Days} comments this week</span>
@@ -310,21 +305,16 @@ export default function VideoCard({
           {/* Geo mentions */}
           <GeoMentions mentions={analysis.geoMentions} />
 
-          {/* Pinned comment - auto-generate */}
+          {/* Pinned comment */}
           <PinnedCommentDraft
             channelName={channelName || video.channelTitle}
             videoTitle={video.title}
             topComments={topComments}
-            dominantCategory={CATEGORY_LABELS[dominantCategory as IntentCategory] || dominantCategory}
+            dominantCategory={
+              CATEGORY_LABELS[dominantCategory as IntentCategory] || dominantCategory
+            }
             helpSeekingCount={analysis.categoryCounts.MEDICAL_HELP_SEEKING || 0}
             bookingIntentCount={analysis.categoryCounts.BOOKING_INTENT || 0}
-            dominantConcern={CATEGORY_LABELS[dominantCategory as IntentCategory] || 'general'}
-            highIntentCount={
-              (analysis.categoryCounts.BOOKING_INTENT || 0) +
-              (analysis.categoryCounts.MEDICAL_HELP_SEEKING || 0) +
-              (analysis.categoryCounts.FRUSTRATION_WITH_SYSTEM || 0)
-            }
-            autoGenerate
           />
 
           {/* Debug panel */}

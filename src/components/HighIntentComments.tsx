@@ -3,19 +3,7 @@
 import { useState } from 'react';
 import { CATEGORY_COLORS, CATEGORY_LABELS, IntentCategory } from '@/lib/types';
 
-interface ClassifiedComment {
-  comment_index: number;
-  category: string;
-  intent_score: number;
-  location: string | null;
-  key_phrase: string;
-}
-
-interface CommentData {
-  text: string;
-  authorName: string;
-  likeCount: number;
-}
+import type { ClassifiedComment, CommentData } from '@/lib/types';
 
 interface AllCommentsProps {
   classifications: ClassifiedComment[];
@@ -25,26 +13,44 @@ interface AllCommentsProps {
 
 type FilterKey = 'ALL' | IntentCategory;
 
-export default function AllComments({ classifications, comments, categoryCounts }: AllCommentsProps) {
+export default function AllComments({
+  classifications,
+  comments,
+  categoryCounts,
+}: AllCommentsProps) {
   const [filter, setFilter] = useState<FilterKey>('ALL');
 
   // Sort by intent score descending
   const sorted = [...classifications].sort((a, b) => b.intent_score - a.intent_score);
 
   // Apply filter
-  const filtered = filter === 'ALL'
-    ? sorted
-    : sorted.filter((c) => c.category === filter);
+  const filtered = filter === 'ALL' ? sorted : sorted.filter((c) => c.category === filter);
 
   const totalCount = classifications.length;
 
   const filters: { key: FilterKey; label: string; count: number }[] = [
     { key: 'ALL', label: 'All', count: totalCount },
     { key: 'BOOKING_INTENT', label: 'Booking Intent', count: categoryCounts.BOOKING_INTENT || 0 },
-    { key: 'MEDICAL_HELP_SEEKING', label: 'Help Seeking', count: categoryCounts.MEDICAL_HELP_SEEKING || 0 },
-    { key: 'FRUSTRATION_WITH_SYSTEM', label: 'Frustration', count: categoryCounts.FRUSTRATION_WITH_SYSTEM || 0 },
-    { key: 'GEOGRAPHIC_MENTION', label: 'Geographic', count: categoryCounts.GEOGRAPHIC_MENTION || 0 },
-    { key: 'GRATITUDE_ENGAGEMENT', label: 'Gratitude', count: categoryCounts.GRATITUDE_ENGAGEMENT || 0 },
+    {
+      key: 'MEDICAL_HELP_SEEKING',
+      label: 'Help Seeking',
+      count: categoryCounts.MEDICAL_HELP_SEEKING || 0,
+    },
+    {
+      key: 'FRUSTRATION_WITH_SYSTEM',
+      label: 'Frustration',
+      count: categoryCounts.FRUSTRATION_WITH_SYSTEM || 0,
+    },
+    {
+      key: 'GEOGRAPHIC_MENTION',
+      label: 'Geographic',
+      count: categoryCounts.GEOGRAPHIC_MENTION || 0,
+    },
+    {
+      key: 'GRATITUDE_ENGAGEMENT',
+      label: 'Gratitude',
+      count: categoryCounts.GRATITUDE_ENGAGEMENT || 0,
+    },
     { key: 'GENERAL', label: 'General', count: categoryCounts.GENERAL || 0 },
   ];
 
@@ -89,7 +95,10 @@ export default function AllComments({ classifications, comments, categoryCounts 
 
           // Split comma-separated locations
           const locations = c.location
-            ? c.location.split(',').map((l) => l.trim()).filter(Boolean)
+            ? c.location
+                .split(',')
+                .map((l) => l.trim())
+                .filter(Boolean)
             : [];
 
           return (
@@ -98,13 +107,9 @@ export default function AllComments({ classifications, comments, categoryCounts 
                 <span className={`text-xs px-2 py-0.5 rounded-full text-white ${badgeColor}`}>
                   {label}
                 </span>
-                <span className="text-xs text-slate-500">
-                  Score: {c.intent_score}/10
-                </span>
+                <span className="text-xs text-slate-500">Score: {c.intent_score}/10</span>
                 {comment.likeCount > 0 && (
-                  <span className="text-xs text-slate-500">
-                    · {comment.likeCount} likes
-                  </span>
+                  <span className="text-xs text-slate-500">· {comment.likeCount} likes</span>
                 )}
                 {locations.map((loc) => (
                   <span
@@ -123,9 +128,7 @@ export default function AllComments({ classifications, comments, categoryCounts 
           );
         })}
         {filtered.length === 0 && (
-          <p className="text-sm text-slate-500 py-4 text-center">
-            No comments in this category.
-          </p>
+          <p className="text-sm text-slate-500 py-4 text-center">No comments in this category.</p>
         )}
       </div>
     </div>

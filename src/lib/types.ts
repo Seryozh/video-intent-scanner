@@ -45,7 +45,13 @@ export type IntentCategory =
   | 'GENERAL';
 
 export interface AnalysisResult {
-  videoId: string;
+  debugInfo?: {
+    relevanceCount: number;
+    timeCount: number;
+    uniqueCount: number;
+    analysisTimeMs: number;
+    totalCharacters: number;
+  };
   comments: CommentData[];
   classifications: ClassifiedComment[];
   categoryCounts: Record<IntentCategory, number>;

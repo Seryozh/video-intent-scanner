@@ -1,13 +1,11 @@
+import type { ChannelInfo, VideoInfo, CommentData } from './types';
+
 const YT_BASE = 'https://www.googleapis.com/youtube/v3';
 
 let _quotaUsed = 0;
 
 export function getQuotaUsed(): number {
   return _quotaUsed;
-}
-
-export function resetQuota(): void {
-  _quotaUsed = 0;
 }
 
 function trackQuota(cost: number) {
@@ -34,20 +32,10 @@ async function ytFetch(endpoint: string, params: Record<string, string>): Promis
   return res;
 }
 
-export interface ChannelResult {
-  channelId: string;
-  title: string;
-  description: string;
-  subscriberCount: number;
-  videoCount: number;
-  thumbnail: string;
-  uploadsPlaylistId: string;
-}
-
 export async function resolveChannel(
   type: 'channelId' | 'handle' | 'username' | 'customName',
-  value: string
-): Promise<ChannelResult> {
+  value: string,
+): Promise<ChannelInfo> {
   const params: Record<string, string> = {
     part: 'snippet,statistics,contentDetails',
   };
@@ -87,7 +75,7 @@ export async function resolveChannel(
   return extractChannel(data.items[0]);
 }
 
-function extractChannel(item: Record<string, unknown>): ChannelResult {
+function extractChannel(item: Record<string, unknown>): ChannelInfo {
   const snippet = item.snippet as Record<string, unknown>;
   const stats = item.statistics as Record<string, string>;
   const content = item.contentDetails as Record<string, unknown>;
@@ -97,7 +85,7 @@ function extractChannel(item: Record<string, unknown>): ChannelResult {
   return {
     channelId: item.id as string,
     title: snippet.title as string,
-    description: (snippet.description as string || '').slice(0, 200),
+    description: ((snippet.description as string) || '').slice(0, 200),
     subscriberCount: parseInt(stats.subscriberCount || '0', 10),
     videoCount: parseInt(stats.videoCount || '0', 10),
     thumbnail: thumbs?.medium?.url || thumbs?.default?.url || '',
@@ -105,21 +93,10 @@ function extractChannel(item: Record<string, unknown>): ChannelResult {
   };
 }
 
-export interface VideoItem {
-  videoId: string;
-  title: string;
-  thumbnail: string;
-  publishedAt: string;
-  viewCount: number;
-  likeCount: number;
-  commentCount: number;
-  channelTitle: string;
-}
-
 export async function fetchAllVideos(
   uploadsPlaylistId: string,
-  maxVideos: number = 200
-): Promise<VideoItem[]> {
+  maxVideos: number = 200,
+): Promise<VideoInfo[]> {
   const videoIds: string[] = [];
   let pageToken: string | undefined;
 
@@ -148,7 +125,7 @@ export async function fetchAllVideos(
   }
 
   // Step 2: Batch fetch video details (50 at a time)
-  const videos: VideoItem[] = [];
+  const videos: VideoInfo[] = [];
 
   for (let i = 0; i < videoIds.length; i += 50) {
     const batch = videoIds.slice(i, i + 50);
@@ -183,7 +160,7 @@ export async function fetchAllVideos(
   return videos;
 }
 
-export async function fetchSingleVideo(videoId: string): Promise<VideoItem> {
+export async function fetchSingleVideo(videoId: string): Promise<VideoInfo> {
   const res = await ytFetch('videos', {
     part: 'snippet,statistics',
     id: videoId,
@@ -212,21 +189,12 @@ export async function fetchSingleVideo(videoId: string): Promise<VideoItem> {
   };
 }
 
-export interface CommentItem {
-  commentId: string;
-  text: string;
-  authorName: string;
-  likeCount: number;
-  publishedAt: string;
-  updatedAt: string;
-}
-
 export async function fetchComments(
   videoId: string,
   order: 'relevance' | 'time' = 'relevance',
-  maxResults: number = 50
-): Promise<CommentItem[]> {
-  const comments: CommentItem[] = [];
+  maxResults: number = 50,
+): Promise<CommentData[]> {
+  const comments: CommentData[] = [];
 
   try {
     const params: Record<string, string> = {

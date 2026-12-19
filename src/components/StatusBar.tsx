@@ -10,10 +10,18 @@ export default function StatusBar({ youtubeQuotaUsed, openRouterRemaining }: Sta
     <div className="flex items-center gap-4 text-xs text-slate-500">
       <span>
         YT Quota:{' '}
-        <span className={youtubeQuotaUsed > 8000 ? 'text-rose-400' : youtubeQuotaUsed > 5000 ? 'text-amber-400' : 'text-slate-400'}>
+        <span
+          className={
+            youtubeQuotaUsed > 8000
+              ? 'text-rose-400'
+              : youtubeQuotaUsed > 5000
+                ? 'text-amber-400'
+                : 'text-slate-400'
+          }
+        >
           {youtubeQuotaUsed.toLocaleString()}
-        </span>
-        {' '}/ 10,000
+        </span>{' '}
+        / 10,000
       </span>
       {openRouterRemaining !== null && (
         <>
@@ -22,8 +30,8 @@ export default function StatusBar({ youtubeQuotaUsed, openRouterRemaining }: Sta
             OpenRouter:{' '}
             <span className={openRouterRemaining < 1 ? 'text-rose-400' : 'text-slate-400'}>
               ${openRouterRemaining.toFixed(2)}
-            </span>
-            {' '}remaining
+            </span>{' '}
+            remaining
           </span>
         </>
       )}

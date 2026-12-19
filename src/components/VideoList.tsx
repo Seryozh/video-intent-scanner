@@ -1,47 +1,12 @@
 'use client';
 
 import VideoCard, { AnalysisProgress } from './VideoCard';
-import { IntentCategory, FreshnessData } from '@/lib/types';
-
-interface VideoData {
-  videoId: string;
-  title: string;
-  thumbnail: string;
-  publishedAt: string;
-  viewCount: number;
-  likeCount: number;
-  commentCount: number;
-  channelTitle: string;
-}
-
-interface AnalysisData {
-  classifications: {
-    comment_index: number;
-    category: string;
-    intent_score: number;
-    location: string | null;
-    key_phrase: string;
-  }[];
-  categoryCounts: Record<IntentCategory, number>;
-  rawScore: number;
-  densityScore: number;
-  averageIntentScore: number;
-  geoMentions: { location: string; count: number }[];
-  freshness: FreshnessData;
-  comments: { text: string; authorName: string; likeCount: number; publishedAt: string }[];
-  debugInfo?: {
-    relevanceCount: number;
-    timeCount: number;
-    uniqueCount: number;
-    analysisTimeMs: number;
-    totalCharacters: number;
-  };
-}
+import type { VideoInfo, AnalysisResult } from '@/lib/types';
 
 interface VideoListProps {
-  videos: VideoData[];
+  videos: VideoInfo[];
   channelName?: string;
-  analyses: Record<string, AnalysisData>;
+  analyses: Record<string, AnalysisResult>;
   progressMap: Record<string, AnalysisProgress>;
   analysisErrors: Record<string, string>;
   onAnalyze: (videoId: string) => void;

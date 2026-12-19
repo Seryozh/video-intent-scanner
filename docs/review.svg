@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 270" width="1060" height="270" role="img" aria-labelledby="title">
+  <title id="title">A question about booking was filed under Location</title>
+  <rect width="1060" height="270" rx="18" fill="#0f2029"/>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <path fill="#67edc1" d="M40 36h34q6 0 6 6v18q0 6-6 6H55l-11 7v-7h-4q-6 0-6-6V42q0-6 6-6Z"/>
+    <path fill="#0f2029" d="M52 43v16l13-8Z"/>
+    <text x="98" y="59" fill="#b9cfd7" font-size="21">Sample comment #6</text>
+    <text x="35" y="117" fill="#f6fbff" font-size="34" font-weight="600" letter-spacing="-.7">“I’m from <tspan fill="#ffbc71">New York</tspan>, is there any way to</text>
+    <text x="35" y="160" fill="#f6fbff" font-size="34" font-weight="600" letter-spacing="-.7"><tspan fill="#67edc1">book an appointment</tspan> with you?”</text>
+    <path d="M36 190H1024" stroke="#38505a"/>
+    <g font-size="21" fill="#b9cfd7">
+      <text x="36" y="234">Original label<tspan dx="14" fill="#ffbc71" font-weight="600">Location</tspan></text>
+      <path d="M298 227h52m-10-10 10 10-10 10" fill="none" stroke="#a3bac5" stroke-width="2"/>
+      <text x="384" y="234">Reviewed label<tspan dx="14" fill="#67edc1" font-weight="600">Booking</tspan></text>
+      <text x="1023" y="234" text-anchor="end">Location retained<tspan dx="12" fill="#ffbc71" font-weight="600">New York</tspan></text>
+    </g>
+  </g>
+</svg>

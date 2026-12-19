@@ -1,4 +1,4 @@
-# Video Intent Scanner — Research Findings
+# Notes from the original YouTube integration
 
 ## YouTube Data API v3
 
@@ -26,11 +26,11 @@ Filter parameters (exactly one required):
 
 Every YouTube channel has an auto-generated "uploads" playlist. The playlist ID = channelId with `UC` replaced by `UU`.
 
-**Confirmed reliable.** Also available via `channels.list?part=contentDetails` → `contentDetails.relatedPlaylists.uploads`.
+The scanner reads the playlist ID via `channels.list?part=contentDetails` → `contentDetails.relatedPlaylists.uploads`.
 
 ### 3. Quota Costs
 
-**Daily quota: 10,000 units** per project.
+The numbers below are planning estimates from the original prototype. The in-memory counter only measures the current server process.
 
 | Endpoint | Cost | maxResults |
 |----------|------|-----------|
@@ -59,42 +59,11 @@ For a channel with 200 videos:
 
 ---
 
-## OpenRouter API
+## Model boundary
 
-### Model String
-**`google/gemini-3-flash-preview`** — verified via live API call to `/api/v1/models`
+The private scanner posts indexed comment text to OpenRouter and asks for a JSON object with one classification per index. The only model-specific code is in [ai.ts](../src/lib/ai.ts). A new provider must satisfy the [parser contract](../src/lib/classification.ts) and its [tests](../tests/classification.test.mts).
 
-### Pricing
-- Input: $0.50 / 1M tokens
-- Output: $3.00 / 1M tokens
-
-### Auth
-```
-Authorization: Bearer $OPENROUTER_API_KEY
-Content-Type: application/json
-```
-
-### JSON Mode
-`response_format: { type: "json_object" }` is supported.
-
-### Balance Endpoint
-```
-GET https://openrouter.ai/api/v1/credits
-Authorization: Bearer $KEY
-→ { "data": { "total_credits": 186, "total_usage": 180.89 } }
-```
-Remaining = `total_credits - total_usage`
-
-### Key Info Endpoint
-```
-GET https://openrouter.ai/api/v1/auth/key
-→ { "data": { "usage": 0, "is_free_tier": false, ... } }
-```
-
-### Rate Limits
-Per-key. 429 on rate limit with Retry-After header.
-
----
+A score needs a complete sample. With a missing row there is no way to tell whether the model skipped a general comment or an appointment request. With duplicate rows, even a batch of the expected length can overcount one viewer. The parser checks both conditions and restores input order before any totals are computed.
 
 ## URL Formats
 

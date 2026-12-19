@@ -1,12 +1,25 @@
-import { IntentCategory, INTENT_WEIGHTS, FreshnessData } from './types';
+import { INTENT_WEIGHTS, type FreshnessData, type IntentCategory } from './types.ts';
+
+export function countCategories(rows: readonly { category: IntentCategory }[]) {
+  const counts: Record<IntentCategory, number> = {
+    BOOKING_INTENT: 0,
+    FRUSTRATION_WITH_SYSTEM: 0,
+    MEDICAL_HELP_SEEKING: 0,
+    GEOGRAPHIC_MENTION: 0,
+    GRATITUDE_ENGAGEMENT: 0,
+    GENERAL: 0,
+  };
+  for (const { category } of rows) counts[category]++;
+  return counts;
+}
 
 export function computeConversionScore(
   categoryCounts: Record<IntentCategory, number>,
-  viewCount: number
+  viewCount: number,
 ): { rawScore: number; densityScore: number } {
   const rawScore = Object.entries(categoryCounts).reduce(
     (sum, [cat, count]) => sum + count * (INTENT_WEIGHTS[cat as IntentCategory] || 0),
-    0
+    0,
   );
 
   const densityScore = viewCount > 0 ? rawScore / (viewCount / 1000) : 0;
@@ -66,10 +79,10 @@ export function computeAverageIntentScore(scores: number[]): number {
 }
 
 export function computeGeoMentions(
-  locations: (string | null)[]
+  locations: (string | null)[],
 ): { location: string; count: number }[] {
-  const counts: Record<string, number> = {};
-  for (const loc of locations) {
+  const counts: Record<string, number> = Object.create(null);
+  for (const loc of locations.flatMap((value) => value?.split(',') ?? [])) {
     if (loc) {
       const normalized = loc.trim();
       if (normalized) {

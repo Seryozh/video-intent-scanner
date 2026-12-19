@@ -1,7 +1,9 @@
+import { hasAccess, unauthorized } from '@/lib/access';
 import { NextRequest, NextResponse } from 'next/server';
 import { fetchAllVideos, fetchSingleVideo, getQuotaUsed } from '@/lib/youtube';
 
 export async function POST(req: NextRequest) {
+  if (!(await hasAccess())) return unauthorized();
   try {
     const body = await req.json();
 
@@ -32,7 +34,7 @@ export async function POST(req: NextRequest) {
     if (msg === 'QUOTA_EXCEEDED') {
       return NextResponse.json(
         { error: 'YouTube API quota reached. Quota resets at midnight Pacific time.' },
-        { status: 429 }
+        { status: 429 },
       );
     }
     return NextResponse.json({ error: msg }, { status: 500 });

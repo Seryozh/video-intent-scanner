@@ -29,7 +29,8 @@ export default function FreshnessBadge({ freshness }: FreshnessBadgeProps) {
 
   return (
     <span className={`px-2 py-0.5 rounded text-xs font-medium border ${config.className}`}>
-      {config.emoji ? `${config.emoji} ` : ''}{config.label}
+      {config.emoji ? `${config.emoji} ` : ''}
+      {config.label}
     </span>
   );
 }
