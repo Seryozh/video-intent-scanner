@@ -3,17 +3,13 @@ import { countCategories, computeConversionScore } from '../../lib/scoring.ts';
 import type { IntentCategory } from '../../lib/types.ts';
 import sample from './sample.json' with { type: 'json' };
 
-export const video = {
-  id: 'l5YQOwGbDAk',
-  title: 'Why Your Lips Are ALWAYS Dry',
-  channel: 'Dr. Usama Syed',
-  views: 141343,
-  commentCount: 444,
-};
+import channel from './channel.json' with { type: 'json' };
 
-export const comments = sample.map(({ id, text, category, location }) => {
-  if (!isCategory(category)) throw new Error('Unknown label for comment ' + id);
-  return { id, text, category, location };
+export const video = channel.videos[0];
+
+export const comments = sample.map(({ category, ...comment }) => {
+  if (!isCategory(category)) throw new Error('Unknown label for comment ' + comment.id);
+  return { ...comment, category };
 });
 
 export const booking = 'BOOKING_INTENT';
@@ -61,7 +57,7 @@ export function analyze(decisions: Decisions) {
     category: decisions[row.id] ?? row.category,
   }));
   const counts = countCategories(rows);
-  const { rawScore, densityScore } = computeConversionScore(counts, video.views);
+  const { rawScore, densityScore } = computeConversionScore(counts, video.viewCount);
   return { rows, counts, rawScore, densityScore };
 }
 

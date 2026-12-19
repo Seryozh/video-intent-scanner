@@ -2,9 +2,9 @@ import type { Metadata } from 'next';
 import Walkthrough from './Walkthrough';
 
 export const metadata: Metadata = {
-  title: 'Who’s asking to book? · Video Intent Scanner',
+  title: 'Video Intent Scanner · Guided demo',
   description:
-    'Review 88 sample YouTube comments, catch a missed appointment question and draft a pinned reply.',
+    'Scan a dermatologist’s channel, explore 88 sample comments and draft a pinned reply.',
 };
 
 export default function DemoPage() {

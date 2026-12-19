@@ -27,7 +27,7 @@ export function computeConversionScore(
   return { rawScore, densityScore };
 }
 
-export function computeFreshness(commentDates: string[]): FreshnessData {
+export function computeFreshness(commentDates: string[], now = Date.now()): FreshnessData {
   if (commentDates.length === 0) {
     return {
       lastCommentDate: null,
@@ -37,7 +37,6 @@ export function computeFreshness(commentDates: string[]): FreshnessData {
     };
   }
 
-  const now = Date.now();
   const sevenDaysAgo = now - 7 * 24 * 60 * 60 * 1000;
   const thirtyDaysAgo = now - 30 * 24 * 60 * 60 * 1000;
 

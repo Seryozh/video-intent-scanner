@@ -6,11 +6,15 @@ I built this for FutureClinic before I joined the team. A doctor can have hundre
 
 [![Sample comment asking how to book an appointment from New York. The original label is Location. The reviewer changes it to Booking and keeps New York as context.](docs/review.svg)](https://video-intent-scanner-fc.vercel.app/demo)
 
-## What a second look changes
+## Inside the scanner
+
+Select **Show me**, then **Analyze** on the highlighted video. The five-step tour walks through the score, intent per 1,000 views, comment activity, individual comments and a pinned reply. Choose **Skip tutorial** to go straight to the results.
+
+### What a second look changes
 
 The original sample flagged four comments. It missed two people asking about visits because both mentioned where they lived. It also counted someone who had already booked.
 
-The walkthrough lets you change those decisions and see which questions survive. I used a narrow rule for the suggested review. Count an open question about arranging care with this doctor, including availability or insurance.
+Open **Review booking questions** below the comments and select **Apply suggested labels**. A question counts if it asks about arranging care with this doctor, including availability or insurance.
 
 | Sample comment | Original label | Suggested review |
 | --- | --- | --- |
@@ -40,7 +44,7 @@ npm ci
 npm run dev
 ```
 
-Open [localhost:3000/demo](http://localhost:3000/demo). The walkthrough runs in the browser and makes no requests to either analysis API. The thumbnail loads from YouTube.
+Open [localhost:3000/demo](http://localhost:3000/demo). The walkthrough runs in the browser and makes no requests to either analysis API. The channel image and video thumbnails load from YouTube.
 
 For private scans, copy [.env.example](.env.example) to `.env.local`, set a new random `SCANNER_PASSWORD`, add `YOUTUBE_API_KEY` and `OPENROUTER_API_KEY`, and restart. Open [localhost:3000](http://localhost:3000). Live scans send public comment text to the configured model provider and may incur API charges. Keep the deployment private if you enable paid scans.
 
